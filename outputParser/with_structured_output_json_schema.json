@@ -1,0 +1,79 @@
+
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Initialize model
+model = ChatOpenAI(
+    model="gpt-4o-mini",
+    temperature=0
+)
+
+# JSON Schema
+json_schema = {
+    "title": "Review",
+    "type": "object",
+    "properties": {
+        "key_themes": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "List all key themes"
+        },
+        "summary": {
+            "type": "string",
+            "description": "A brief summary of the review"
+        },
+        "sentiment": {
+            "type": "string",
+            "enum": ["pos", "neg"],
+            "description": "Review sentiment"
+        },
+        "pros": {
+            "type": ["array", "null"],
+            "items": {"type": "string"},
+            "description": "List all pros"
+        },
+        "cons": {
+            "type": ["array", "null"],
+            "items": {"type": "string"},
+            "description": "List all cons"
+        },
+        "name": {
+            "type": ["string", "null"],
+            "description": "Reviewer name"
+        }
+    },
+    "required": [
+        "key_themes",
+        "summary",
+        "sentiment"
+    ],
+    "additionalProperties": False
+}
+
+# Structured output
+structured_model = model.with_structured_output(
+    json_schema,
+    method="json_schema"
+)
+
+result = structured_model.invoke("""
+I recently upgraded to the Samsung Galaxy S24 Ultra.
+The Snapdragon 8 Gen 3 processor is very fast.
+The 5000mAh battery lasts a full day.
+The 200MP camera takes excellent pictures.
+
+However, the phone is heavy, contains bloatware,
+and costs $1300.
+
+Pros:
+- Powerful processor
+- Excellent camera
+- Long battery life
+- S-Pen support
+
+Review by Nitish Singh
+""")
+
+print(result)
